@@ -1,4 +1,4 @@
-# hash:sha256:b89b5f02d17bcfb22333b7dca2353ce45cccc1784e4935ec9c2ed5f7b7362c44
+# hash:sha256:8462c599cb39d1f68817744fa1de4ba481f052736dd07d43adac164108764027
 ARG REGISTRY_HOST
 FROM $REGISTRY_HOST/codeocean/py-r:python3.12.4-R4.3.3-JupyterLab4.2.4-RStudiorstudio-server-2024.04.2-764-ubuntu22.04
 
@@ -26,3 +26,7 @@ RUN Rscript -e 'remotes::install_version("shiny", "1.14.0")' \
     && Rscript -e 'remotes::install_version("dplyr", "1.2.1")' \
     && Rscript -e 'remotes::install_version("jsonlite", "2.0.0")' \
     && Rscript -e 'remotes::install_version("httr", "1.4.8")'
+
+COPY postInstall /
+RUN --mount=type=secret,id=secrets . /run/secrets/secrets \
+    && /postInstall

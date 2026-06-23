@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -e
+
+# Update BiocManager and install Matrix via Bioconductor
+Rscript -e "install.packages('BiocManager')"
+Rscript -e "BiocManager::install('Matrix', ask = FALSE, update = TRUE)"
