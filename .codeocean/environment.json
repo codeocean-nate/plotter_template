@@ -7,31 +7,58 @@
 		"mount_secrets": true
 	},
 	"installers": {
+		"apt": {
+			"packages": [
+				{
+					"name": "pandoc",
+					"version": "2.9.2.1-3ubuntu2"
+				},
+				{
+					"name": "shiny-server",
+					"version": "1.5.12.933"
+				}
+			],
+			"sources": [
+				"deb http://deb.codeocean.com/shiny-server-trusty/ ubuntu main"
+			],
+			"gpg_keys": [
+				"0xAD2323F17326AE31401037733E05EBFF05441C52"
+			],
+			"install_software_properties_common": true
+		},
 		"rcran": {
 			"packages": [
 				{
-					"name": "shiny"
+					"name": "shiny",
+					"version": "1.14.0"
 				},
 				{
-					"name": "shinydashboard"
+					"name": "shinydashboard",
+					"version": "0.7.3"
 				},
 				{
-					"name": "shinyjs"
+					"name": "shinyjs",
+					"version": "2.1.1"
 				},
 				{
-					"name": "DT"
+					"name": "DT",
+					"version": "0.34.0"
 				},
 				{
-					"name": "plotly"
+					"name": "plotly",
+					"version": "4.12.0"
 				},
 				{
-					"name": "dplyr"
+					"name": "dplyr",
+					"version": "1.2.1"
 				},
 				{
-					"name": "jsonlite"
+					"name": "jsonlite",
+					"version": "2.0.0"
 				},
 				{
-					"name": "httr"
+					"name": "httr",
+					"version": "1.4.8"
 				}
 			]
 		}
