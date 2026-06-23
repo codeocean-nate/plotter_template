@@ -1,2 +1,11 @@
-metadata_version: 1
 name: plotter_template
+description: Interactive R Shiny explorer for Seurat scRNA-seq output. Visualizes PBMC 3k clustering results with UMAP/PCA, gene expression, QC metrics, and cluster markers. Includes a Claude-powered chat interface for live visualization changes.
+tags:
+  - scRNA-seq
+  - R Shiny
+  - PBMC3k
+  - Seurat
+  - UMAP
+  - interactive visualization
+  - Claude AI
+  - bioinformatics
