@@ -5,5 +5,44 @@
 		"registry_host_arg": true,
 		"git_ask_pass": true,
 		"mount_secrets": true
+	},
+	"installers": {
+		"rbioconductor": {
+			"packages": [
+				{
+					"name": "Matrix"
+				}
+			],
+			"r_version": "4.3.3",
+			"install_bioconductor": true
+		},
+		"rcran": {
+			"packages": [
+				{
+					"name": "shiny"
+				},
+				{
+					"name": "shinydashboard"
+				},
+				{
+					"name": "shinyjs"
+				},
+				{
+					"name": "DT"
+				},
+				{
+					"name": "plotly"
+				},
+				{
+					"name": "dplyr"
+				},
+				{
+					"name": "jsonlite"
+				},
+				{
+					"name": "httr"
+				}
+			]
+		}
 	}
 }
