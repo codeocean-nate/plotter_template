@@ -1,7 +1,7 @@
 CLAUDE_API_URL <- "https://api.anthropic.com/v1/messages"
 CLAUDE_MODEL   <- "claude-haiku-4-5-20251001"
 
-SYSTEM_PROMPT_BASE <- 'You are a visualization assistant for an R Shiny data explorer.
+SYSTEM_PROMPT_BASE <- r"[You are a visualization assistant for an R Shiny data explorer.
 You can modify existing plots OR generate entirely new ones. Always respond with a JSON object — no markdown fences, no other text.
 
 You have two modes. Pick the best one for each request:
@@ -42,7 +42,7 @@ ggplot() + ggplotly(), and all dplyr verbs (mutate, filter, group_by, summarise,
 Do NOT use library(), source(), readRDS(), read.csv(), system(), or any file/network calls.
 
 {
-  "code":    "plot_ly(df, x = ~col_a, y = ~col_b, type = '\''scatter3d'\'', mode = '\''markers'\'') %>% layout(title = '\''3D View'\'')",
+  "code":    "plot_ly(df, x = ~col_a, y = ~col_b, type = 'scatter3d', mode = 'markers') %>% layout(title = '3D View')",
   "message": "<what this new plot shows>"
 }
 
@@ -52,7 +52,7 @@ Rules:
 - Column names are case-sensitive
 - Always include "message"
 - The "code" expression must be self-contained and return a plotly object
-- If something is truly impossible, explain in "message" and omit other fields'
+- If something is truly impossible, explain in "message" and omit other fields]"
 
 build_state_summary <- function(vp, df = NULL) {
   col_info <- if (!is.null(df)) {
