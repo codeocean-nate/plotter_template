@@ -1,35 +1,36 @@
-DATA_DIR <- "/data/seurat_results"
-
 `%||%` <- function(a, b) if (is.null(a) || (length(a) == 1 && is.na(a))) b else a
 
-load_app_data <- function() {
-  meta_path      <- file.path(DATA_DIR, "cell_metadata.csv")
-  markers_path   <- file.path(DATA_DIR, "cluster_markers.csv")
-  expr_path      <- file.path(DATA_DIR, "norm_expr_hvg.rds")
-  var_feats_path <- file.path(DATA_DIR, "variable_features.csv")
+DATA_DIR <- "/data"
 
-  if (!file.exists(meta_path)) {
-    return(list(
-      meta = NULL, markers = NULL, expr = NULL, var_feats = NULL,
-      error = paste0("Data not found at ", DATA_DIR,
-                     ". Please attach the seurat-pbmc3k-processed-objects data asset.")
-    ))
-  }
+find_data_files <- function() {
+  files <- list.files(DATA_DIR,
+                      pattern = "\\.(csv|tsv|txt|rds)$",
+                      recursive = TRUE,
+                      full.names = TRUE)
+  setNames(files, basename(files))
+}
 
-  meta <- read.csv(meta_path, check.names = FALSE)
-  meta$seurat_clusters <- factor(meta$seurat_clusters)
+load_file <- function(path) {
+  ext <- tolower(tools::file_ext(path))
+  df <- switch(ext,
+    csv = read.csv(path, check.names = FALSE),
+    tsv = ,
+    txt = read.delim(path, check.names = FALSE),
+    rds = {
+      obj <- readRDS(path)
+      if (is.data.frame(obj)) obj
+      else if (is.matrix(obj)) as.data.frame(obj)
+      else stop("RDS object is not a data.frame or matrix")
+    },
+    stop(paste("Unsupported file type:", ext))
+  )
+  df
+}
 
-  markers <- if (file.exists(markers_path)) {
-    m <- read.csv(markers_path, check.names = FALSE)
-    m$cluster <- as.character(m$cluster)
-    m
-  } else NULL
-
-  expr <- if (file.exists(expr_path)) readRDS(expr_path) else NULL
-
-  var_feats <- if (file.exists(var_feats_path)) {
-    read.csv(var_feats_path, check.names = FALSE)
-  } else NULL
-
-  list(meta = meta, markers = markers, expr = expr, var_feats = var_feats, error = NULL)
+col_types <- function(df) {
+  sapply(df, function(col) {
+    if (is.numeric(col))   "numeric"
+    else if (is.factor(col) || is.character(col)) "categorical"
+    else "other"
+  })
 }

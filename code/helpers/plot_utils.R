@@ -1,192 +1,107 @@
-build_umap_plot <- function(app_data, vp) {
-  meta <- app_data$meta
-  expr <- app_data$expr
+empty_plot <- function(msg = "Select variables in the sidebar to render a plot.") {
+  plot_ly() %>%
+    layout(
+      title      = list(text = msg, font = list(color = "#999", size = 14)),
+      xaxis      = list(visible = FALSE),
+      yaxis      = list(visible = FALSE),
+      paper_bgcolor = "rgba(0,0,0,0)"
+    )
+}
 
-  color_by    <- vp$color_by    %||% "seurat_clusters"
-  point_size  <- vp$point_size  %||% 3
-  point_alpha <- vp$point_alpha %||% 0.7
-  scheme      <- vp$color_scheme %||% "viridis"
+build_main_plot <- function(df, vp) {
+  x     <- vp$x_var
+  y     <- vp$y_var
+  color <- vp$color_var
+  type  <- vp$plot_type   %||% "scatter"
+  size  <- vp$point_size  %||% 6
+  alpha <- vp$point_alpha %||% 0.8
+  cs    <- switch(vp$color_scheme %||% "viridis",
+                  viridis = "Viridis", plasma = "Plasma", magma = "Magma",
+                  Blues = "Blues", RdBu = "RdBu", "Viridis")
 
-  # Filter clusters
-  if (!is.null(vp$show_clusters) && length(vp$show_clusters) > 0) {
-    meta <- meta[as.character(meta$seurat_clusters) %in% vp$show_clusters, ]
+  if (is.null(df) || nrow(df) == 0) return(empty_plot())
+
+  # Histogram only needs x
+  if (type == "histogram") {
+    if (is.null(x) || !x %in% names(df)) return(empty_plot("Select an X variable."))
+    return(
+      plot_ly(df, x = ~get(x), type = "histogram") %>%
+        layout(xaxis = list(title = x), yaxis = list(title = "Count"))
+    )
   }
 
-  # Axes
-  if (!is.null(vp$main_reduction) && vp$main_reduction == "pca") {
-    xcol <- "PC_1"; ycol <- "PC_2"; xlab <- "PC 1"; ylab <- "PC 2"
-  } else {
-    xcol <- "UMAP_1"; ycol <- "UMAP_2"; xlab <- "UMAP 1"; ylab <- "UMAP 2"
-  }
+  if (is.null(x) || !x %in% names(df)) return(empty_plot("Select an X variable."))
+  if (is.null(y) || !y %in% names(df)) return(empty_plot("Select a Y variable."))
 
-  # Color column
-  is_continuous <- FALSE
-  color_title   <- color_by
+  hover <- paste0(x, ": ", df[[x]], "<br>", y, ": ", df[[y]])
+  if (!is.null(color) && color %in% names(df))
+    hover <- paste0(hover, "<br>", color, ": ", df[[color]])
 
-  if (color_by == "gene_expression") {
-    gene <- vp$selected_gene
-    if (!is.null(gene) && !is.null(expr) && gene %in% rownames(expr)) {
-      gv <- as.numeric(expr[gene, ])
-      names(gv) <- colnames(expr)
-      meta$color_val <- gv[match(meta$cell_barcode, names(gv))]
-      meta$color_val[is.na(meta$color_val)] <- 0
-      color_title  <- paste(gene, "expr")
-      is_continuous <- TRUE
+  if (type == "scatter") {
+    if (!is.null(color) && color %in% names(df) && is.numeric(df[[color]])) {
+      p <- plot_ly(df, x = ~get(x), y = ~get(y),
+                   type = "scatter", mode = "markers",
+                   marker = list(color = ~get(color), size = size, opacity = alpha,
+                                 colorscale = cs, showscale = TRUE,
+                                 colorbar = list(title = color)),
+                   text = hover, hoverinfo = "text")
+    } else if (!is.null(color) && color %in% names(df)) {
+      p <- plot_ly(df, x = ~get(x), y = ~get(y),
+                   color = ~as.character(get(color)),
+                   type = "scatter", mode = "markers",
+                   marker = list(size = size, opacity = alpha),
+                   text = hover, hoverinfo = "text")
     } else {
-      meta$color_val <- 0
-      color_title <- if (!is.null(gene)) paste(gene, "(not in HVGs)") else "gene_expression"
-      is_continuous <- TRUE
+      p <- plot_ly(df, x = ~get(x), y = ~get(y),
+                   type = "scatter", mode = "markers",
+                   marker = list(size = size, opacity = alpha),
+                   text = hover, hoverinfo = "text")
     }
-  } else if (color_by %in% names(meta)) {
-    meta$color_val <- meta[[color_by]]
-    is_continuous  <- is.numeric(meta$color_val) && !is.factor(meta$color_val)
+
+  } else if (type == "line") {
+    p <- plot_ly(df, x = ~get(x), y = ~get(y),
+                 type = "scatter", mode = "lines+markers",
+                 line = list(width = 2),
+                 marker = list(size = max(3, size - 2), opacity = alpha),
+                 text = hover, hoverinfo = "text")
+
+  } else if (type == "bar") {
+    if (!is.null(color) && color %in% names(df)) {
+      p <- plot_ly(df, x = ~get(x), y = ~get(y),
+                   color = ~as.character(get(color)), type = "bar")
+    } else {
+      p <- plot_ly(df, x = ~get(x), y = ~get(y), type = "bar")
+    }
   } else {
-    meta$color_val <- meta$seurat_clusters
-    is_continuous  <- FALSE
+    return(empty_plot())
   }
 
-  hover <- paste0(
-    "Cell: ", meta$cell_barcode,
-    "<br>Cluster: ", meta$seurat_clusters,
-    "<br>", color_title, ": ",
-    if (is_continuous) round(meta$color_val, 3) else meta$color_val
-  )
-
-  if (is_continuous) {
-    cs <- switch(scheme,
-      viridis = "Viridis", plasma = "Plasma", magma = "Magma",
-      Blues = "Blues", RdBu = "RdBu", "Viridis"
-    )
-    p <- plot_ly(
-      data = meta, x = ~get(xcol), y = ~get(ycol),
-      type = "scatter", mode = "markers",
-      marker = list(
-        color     = ~color_val,
-        size      = point_size,
-        opacity   = point_alpha,
-        colorscale = cs,
-        colorbar   = list(title = color_title),
-        showscale  = TRUE
-      ),
-      text = hover, hoverinfo = "text"
-    )
-  } else {
-    p <- plot_ly(
-      data = meta, x = ~get(xcol), y = ~get(ycol),
-      color = ~as.character(color_val),
-      type = "scatter", mode = "markers",
-      marker = list(size = point_size, opacity = point_alpha),
-      text = hover, hoverinfo = "text"
-    )
-  }
-
-  p %>% layout(
-    xaxis = list(title = xlab, zeroline = FALSE, showgrid = FALSE),
-    yaxis = list(title = ylab, zeroline = FALSE, showgrid = FALSE),
-    paper_bgcolor = "rgba(0,0,0,0)",
-    plot_bgcolor  = "rgba(248,249,250,1)",
-    legend = list(title = list(text = color_title))
-  )
+  p %>% layout(xaxis = list(title = x), yaxis = list(title = y))
 }
 
-build_expression_plot <- function(app_data, vp) {
-  meta <- app_data$meta
-  expr <- app_data$expr
-  gene <- vp$expr_gene
+build_dist_plot <- function(df, vp) {
+  var  <- vp$dist_var
+  type <- vp$dist_type %||% "histogram"
 
-  if (is.null(gene) || nchar(gene) == 0 || is.null(expr) || !gene %in% rownames(expr)) {
-    return(NULL)
-  }
+  if (is.null(df) || nrow(df) == 0) return(empty_plot())
+  if (is.null(var) || !var %in% names(df))
+    return(empty_plot("Select a variable in the sidebar."))
 
-  gv <- as.numeric(expr[gene, ])
-  df <- data.frame(
-    cluster    = factor(meta$seurat_clusters[match(colnames(expr), meta$cell_barcode)]),
-    expression = gv
-  )
-  df <- df[!is.na(df$cluster), ]
+  if (type == "histogram") {
+    plot_ly(df, x = ~get(var), type = "histogram") %>%
+      layout(xaxis = list(title = var), yaxis = list(title = "Count"))
 
-  plot_type <- vp$expr_plot_type %||% "violin"
+  } else if (type == "density") {
+    plot_ly(df, x = ~get(var), type = "histogram", histnorm = "probability density") %>%
+      layout(xaxis = list(title = var), yaxis = list(title = "Density"))
 
-  if (plot_type == "violin") {
-    plot_ly(df, x = ~cluster, y = ~expression, type = "violin",
+  } else if (type == "box") {
+    plot_ly(df, y = ~get(var), type = "box", name = var) %>%
+      layout(yaxis = list(title = var))
+
+  } else if (type == "violin") {
+    plot_ly(df, y = ~get(var), type = "violin", name = var,
             box = list(visible = TRUE), meanline = list(visible = TRUE)) %>%
-      layout(title = paste0(gene, " — expression by cluster"),
-             xaxis = list(title = "Cluster"),
-             yaxis = list(title = "Log-norm expression"),
-             showlegend = FALSE)
-  } else if (plot_type == "box") {
-    plot_ly(df, x = ~cluster, y = ~expression, type = "box") %>%
-      layout(title = paste0(gene, " — expression by cluster"),
-             xaxis = list(title = "Cluster"),
-             yaxis = list(title = "Log-norm expression"),
-             showlegend = FALSE)
-  } else {
-    df_sum <- df %>%
-      dplyr::group_by(cluster) %>%
-      dplyr::summarise(
-        mean_expr = mean(expression),
-        pct_expr  = mean(expression > 0),
-        .groups   = "drop"
-      )
-    plot_ly(df_sum,
-            x = ~cluster, y = ~mean_expr,
-            size = ~(pct_expr * 30 + 3),
-            color = ~mean_expr,
-            colorscale = "Viridis",
-            type = "scatter", mode = "markers",
-            text = ~paste0("Cluster: ", cluster,
-                           "<br>Mean expr: ", round(mean_expr, 3),
-                           "<br>% expressing: ", round(pct_expr * 100, 1), "%"),
-            hoverinfo = "text") %>%
-      layout(title = paste0(gene, " — dot plot"),
-             xaxis = list(title = "Cluster"),
-             yaxis = list(title = "Mean expression"))
+      layout(yaxis = list(title = var))
   }
-}
-
-build_qc_plot <- function(app_data) {
-  meta <- app_data$meta
-
-  p1 <- plot_ly(meta, x = ~seurat_clusters, y = ~nCount_RNA,  type = "violin",
-                box = list(visible = TRUE), meanline = list(visible = TRUE),
-                name = "nCount_RNA")
-  p2 <- plot_ly(meta, x = ~seurat_clusters, y = ~nFeature_RNA, type = "violin",
-                box = list(visible = TRUE), meanline = list(visible = TRUE),
-                name = "nFeature_RNA")
-  p3 <- plot_ly(meta, x = ~seurat_clusters, y = ~percent.mt,   type = "violin",
-                box = list(visible = TRUE), meanline = list(visible = TRUE),
-                name = "% Mito")
-
-  subplot(p1, p2, p3, nrows = 3, shareX = TRUE, titleY = TRUE) %>%
-    layout(
-      title       = "QC Metrics by Cluster",
-      xaxis3      = list(title = "Cluster"),
-      showlegend  = FALSE
-    )
-}
-
-build_var_feat_plot <- function(app_data) {
-  vf <- app_data$var_feats
-  if (is.null(vf)) return(NULL)
-
-  vf$is_variable <- as.logical(vf$is_variable)
-  top_genes <- head(vf[vf$is_variable, ], 20)
-
-  plot_ly(vf,
-          x = ~mean, y = ~variance.standardized,
-          type = "scatter", mode = "markers",
-          color = ~is_variable,
-          colors = c("grey70", "#E41A1C"),
-          marker = list(size = 4, opacity = 0.6),
-          text     = ~ifelse(gene %in% top_genes$gene, gene, ""),
-          hovertext = ~paste0(gene,
-                              "<br>Mean: ", round(mean, 4),
-                              "<br>Std. variance: ", round(variance.standardized, 3)),
-          hoverinfo = "text") %>%
-    layout(
-      title  = "Highly Variable Genes",
-      xaxis  = list(title = "Average expression"),
-      yaxis  = list(title = "Standardized variance"),
-      legend = list(title = list(text = "HVG"))
-    )
 }

@@ -6,7 +6,6 @@ suppressPackageStartupMessages({
 })
 
 chat_css <- "
-/* Chat panel */
 .chat-panel {
   display: flex;
   flex-direction: column;
@@ -32,7 +31,7 @@ chat_css <- "
   background: #f8f9fa;
 }
 .chat-msg { margin-bottom: 10px; display: flex; }
-.user-msg  { justify-content: flex-end; }
+.user-msg      { justify-content: flex-end; }
 .assistant-msg { justify-content: flex-start; }
 .chat-bubble {
   max-width: 85%;
@@ -59,34 +58,17 @@ chat_css <- "
   border-top: 1px solid #e0e0e0;
   flex-shrink: 0;
 }
-.chat-input-area textarea {
-  resize: none;
-  font-size: 13px;
-  border-radius: 6px;
-}
-.chat-input-area .btn {
-  width: 100%;
-  margin-top: 6px;
-  background: #3c8dbc;
-  color: #fff;
-  border: none;
-}
-.chat-hint {
-  text-align: center;
-  color: #999;
-  font-size: 12px;
-  padding: 16px 8px;
-}
-.chat-hint em { display: block; margin: 4px 0; color: #666; }
-/* hide shiny default message for empty plotly */
-.js-plotly-plot .plotly.html-widget { min-height: 100px; }
+.chat-input-area textarea { resize: none; font-size: 13px; border-radius: 6px; }
+.chat-input-area .btn { width: 100%; margin-top: 6px; background: #3c8dbc; color: #fff; border: none; }
+.chat-hint { text-align: center; color: #999; font-size: 12px; padding: 16px 8px; }
+.chat-hint em { display: block; margin: 3px 0; color: #666; }
 "
 
 ui <- dashboardPage(
   skin = "blue",
 
   dashboardHeader(
-    title = "PBMC3k Explorer",
+    title = "Data Explorer",
     tags$li(
       class = "dropdown",
       style = "padding: 8px 16px; color: #fff; font-size: 13px;",
@@ -100,126 +82,93 @@ ui <- dashboardPage(
 
     tags$div(style = "padding: 14px;",
 
-      h4("Visualization", style = "margin-top: 0; color: #fff;"),
+      h4("Data", style = "margin-top: 0; color: #fff;"),
+      selectInput("file_picker", NULL, choices = NULL),
 
-      selectInput("main_reduction", "Reduction",
-                  choices  = c("UMAP" = "umap", "PCA" = "pca"),
-                  selected = "umap"),
+      hr(style = "border-color: #4a9abf;"),
 
-      selectInput("color_by", "Color cells by",
-                  choices = c(
-                    "Cluster"            = "seurat_clusters",
-                    "UMI count"          = "nCount_RNA",
-                    "Gene count"         = "nFeature_RNA",
-                    "Mitochondrial %"    = "percent.mt",
-                    "Gene expression"    = "gene_expression",
-                    "PC 1" = "PC_1", "PC 2" = "PC_2", "PC 3" = "PC_3",
-                    "PC 4" = "PC_4", "PC 5" = "PC_5"
-                  ),
-                  selected = "seurat_clusters"),
+      h4("Main Plot", style = "color: #fff;"),
 
-      tags$div(
-        id = "gene_selector_div",
-        selectizeInput("gene_selector", "Gene",
-                       choices = NULL, selected = NULL,
-                       options = list(placeholder = "Search HVGs…", maxItems = 1))
-      ),
+      selectInput("plot_type", "Type",
+                  choices  = c("Scatter" = "scatter", "Line" = "line",
+                               "Bar" = "bar", "Histogram" = "histogram"),
+                  selected = "scatter"),
+
+      selectInput("x_var",     "X axis",  choices = NULL),
+      selectInput("y_var",     "Y axis",  choices = NULL),
+      selectInput("color_var", "Color by", choices = NULL),
 
       selectInput("color_scheme", "Color scale (continuous)",
                   choices  = c("Viridis" = "viridis", "Plasma" = "plasma",
                                "Magma" = "magma", "Blues" = "Blues", "RdBu" = "RdBu"),
                   selected = "viridis"),
 
-      sliderInput("point_size",  "Point size",  min = 1,   max = 10,  value = 3,   step = 0.5),
-      sliderInput("point_alpha", "Opacity",     min = 0.1, max = 1.0, value = 0.7, step = 0.05),
+      sliderInput("point_size",  "Point size", min = 1,   max = 15,  value = 6,   step = 0.5),
+      sliderInput("point_alpha", "Opacity",    min = 0.1, max = 1.0, value = 0.8, step = 0.05),
 
       hr(style = "border-color: #4a9abf;"),
 
-      h4("Clusters", style = "color: #fff;"),
-      checkboxGroupInput("cluster_filter", NULL,
-                         choices  = as.character(0:8),
-                         selected = as.character(0:8),
-                         inline   = TRUE),
+      h4("Distribution", style = "color: #fff;"),
 
-      hr(style = "border-color: #4a9abf;"),
-
-      h4("Expression Tab", style = "color: #fff;"),
-      selectizeInput("expr_gene_selector", "Gene",
-                     choices = NULL, selected = NULL,
-                     options = list(placeholder = "Search HVGs…", maxItems = 1)),
-      selectInput("expr_plot_type", "Plot type",
-                  choices  = c("Violin" = "violin", "Box" = "box", "Dot" = "dot"),
-                  selected = "violin"),
-
-      hr(style = "border-color: #4a9abf;"),
-
-      h4("Markers Tab", style = "color: #fff;"),
-      selectInput("marker_cluster_filter", "Cluster",
-                  choices  = c("All" = "all", as.character(0:8)),
-                  selected = "all")
+      selectInput("dist_var",  "Variable", choices = NULL),
+      selectInput("dist_type", "Type",
+                  choices  = c("Histogram" = "histogram", "Density" = "density",
+                               "Box" = "box", "Violin" = "violin"),
+                  selected = "histogram")
     )
   ),
 
   dashboardBody(
     fluidRow(
-      # Main plot area
+
       column(
         width = 9,
         tabsetPanel(
           id = "main_tabs",
 
-          tabPanel("UMAP / PCA",
-            icon = icon("circle-dot"),
-            div(style = "padding-top: 10px;",
-              plotlyOutput("umap_plot", height = "620px")
-            )
-          ),
-
-          tabPanel("Gene Expression",
-            icon = icon("chart-line"),
-            div(style = "padding-top: 10px;",
-              plotlyOutput("expr_plot", height = "550px")
-            )
-          ),
-
-          tabPanel("Cluster Markers",
-            icon = icon("dna"),
-            div(style = "padding-top: 10px;",
-              DTOutput("markers_table")
-            )
-          ),
-
-          tabPanel("QC Metrics",
-            icon = icon("heart-pulse"),
-            div(style = "padding-top: 10px;",
-              plotlyOutput("qc_plot", height = "700px")
-            )
-          ),
-
-          tabPanel("Variable Features",
+          tabPanel("Main Plot",
             icon = icon("chart-scatter"),
             div(style = "padding-top: 10px;",
-              plotlyOutput("var_feat_plot", height = "550px")
+              plotlyOutput("main_plot", height = "600px")
+            )
+          ),
+
+          tabPanel("Distribution",
+            icon = icon("chart-bar"),
+            div(style = "padding-top: 10px;",
+              plotlyOutput("dist_plot", height = "550px")
+            )
+          ),
+
+          tabPanel("Data",
+            icon = icon("table"),
+            div(style = "padding-top: 10px;",
+              DTOutput("data_table")
+            )
+          ),
+
+          tabPanel("Summary",
+            icon = icon("circle-info"),
+            div(style = "padding-top: 14px;",
+              verbatimTextOutput("data_summary")
             )
           )
         )
       ),
 
-      # Chat panel
       column(
         width = 3,
         div(
           class = "chat-panel",
-          div(class = "chat-header",
-              icon("robot"), " Visualization Assistant"),
+          div(class = "chat-header", icon("robot"), " Visualization Assistant"),
           div(id = "chat_messages", class = "chat-messages",
               uiOutput("chat_messages_ui")),
           div(class = "chat-input-area",
               tags$textarea(
-                id    = "chat_input",
-                class = "form-control",
-                rows  = "3",
-                placeholder = 'e.g. "Color by CD3D expression"'
+                id          = "chat_input",
+                class       = "form-control",
+                rows        = "3",
+                placeholder = 'e.g. "Scatter of column A vs B, colored by C"'
               ),
               tags$script(HTML('
                 $(document).on("keydown", "#chat_input", function(e) {
@@ -229,7 +178,8 @@ ui <- dashboardPage(
                   }
                 });
               ')),
-              actionButton("chat_submit", label = tagList(icon("paper-plane"), " Send"),
+              actionButton("chat_submit",
+                           label = tagList(icon("paper-plane"), " Send"),
                            class = "btn btn-primary btn-block")
           )
         )
