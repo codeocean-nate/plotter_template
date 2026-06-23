@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# No additional post-install steps needed.
+# Matrix package ships with the Bioconductor base image.
