@@ -1,4 +1,4 @@
 {
-  "gpu": false,
-  "instance_type": "medium"
+	"version": 1,
+	"resource_class": "xsmall"
 }
