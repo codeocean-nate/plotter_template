@@ -40,6 +40,9 @@ server <- function(input, output, session) {
   # Chat history: list of {role, content}
   chat_history <- reactiveVal(list())
 
+  # Last Claude-generated plot code
+  generated_plot_code <- reactiveVal(NULL)
+
   # --- Populate file picker on startup ---
 
   observe({
@@ -116,6 +119,14 @@ server <- function(input, output, session) {
               filter   = "top")
   })
 
+  output$generated_plot <- renderPlotly({
+    code <- generated_plot_code()
+    if (is.null(code)) {
+      return(empty_plot("Ask the assistant to generate a plot — e.g. \"make a heatmap\" or \"show a 3D scatter\"."))
+    }
+    eval_plot_code(code, loaded_df())
+  })
+
   output$data_summary <- renderPrint({
     df <- loaded_df()
     if (is.null(df)) cat("No data loaded.\n") else summary(df)
@@ -150,6 +161,12 @@ server <- function(input, output, session) {
     for (f in all_vp_fields) {
       val <- result[[f]]
       if (!is.null(val)) vp[[f]] <- if (is.character(val) && nchar(val) == 0) NULL else val
+    }
+
+    # If Claude generated plot code, store it and switch to that tab
+    if (!is.null(result$code) && nchar(trimws(result$code)) > 0) {
+      generated_plot_code(result$code)
+      updateTabsetPanel(session, "main_tabs", selected = "Generated Plot")
     }
 
     reply   <- result$message %||% "Done."

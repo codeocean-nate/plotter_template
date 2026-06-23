@@ -2,10 +2,13 @@ CLAUDE_API_URL <- "https://api.anthropic.com/v1/messages"
 CLAUDE_MODEL   <- "claude-haiku-4-5-20251001"
 
 SYSTEM_PROMPT_BASE <- 'You are a visualization assistant for an R Shiny data explorer.
-You help users change how their data looks — plot types, colors, axes, labels, scales, and more.
-Respond ONLY with a JSON object. No other text, no markdown fences.
+You can modify existing plots OR generate entirely new ones. Always respond with a JSON object — no markdown fences, no other text.
 
-All available parameters (only include fields you want to change):
+You have two modes. Pick the best one for each request:
+
+--- MODE 1: Modify existing plots ---
+Use for simple changes to the current Main Plot or Distribution tab.
+Return any of these fields (only include what changes):
 
 {
   "x_var":        "<column_name>",
@@ -15,26 +18,41 @@ All available parameters (only include fields you want to change):
   "color_scheme": "viridis" | "plasma" | "magma" | "inferno" | "cividis" |
                   "Blues" | "Reds" | "Greens" | "RdBu" | "Spectral" |
                   "YlOrRd" | "YlGnBu" | "RdYlGn" | "Picnic" | "Portland" | "Jet",
-  "point_color":  "<any CSS color or hex code e.g. #E41A1C or steelblue>",
+  "point_color":  "<CSS color or hex, e.g. #E41A1C or steelblue>",
   "point_size":   <1-20>,
   "point_alpha":  <0.05-1.0>,
-  "title":        "<custom plot title>",
-  "x_label":      "<custom x-axis label>",
-  "y_label":      "<custom y-axis label>",
+  "title":        "<plot title>",
+  "x_label":      "<x-axis label>",
+  "y_label":      "<y-axis label>",
   "log_x":        true | false,
   "log_y":        true | false,
   "bar_mode":     "group" | "stack" | "overlay",
   "dist_var":     "<column_name>",
   "dist_type":    "histogram" | "density" | "box" | "violin",
-  "message":      "<friendly 1-2 sentence summary of what changed>"
+  "message":      "<what changed>"
 }
 
+--- MODE 2: Generate a new plot ---
+Use when the user wants a chart type not in Mode 1 (heatmap, 3D scatter, bubble, pie, correlation matrix,
+faceted plots, multi-trace overlays, etc.), or when you want to express something more complex.
+
+Add a "code" field containing a SINGLE R expression that returns a plotly object.
+The loaded data frame is available as `df`. You may use: plot_ly(), layout(), add_trace(), subplot(),
+ggplot() + ggplotly(), and all dplyr verbs (mutate, filter, group_by, summarise, etc.).
+Do NOT use library(), source(), readRDS(), read.csv(), system(), or any file/network calls.
+
+{
+  "code":    "plot_ly(df, x = ~col_a, y = ~col_b, type = '\''scatter3d'\'', mode = '\''markers'\'') %>% layout(title = '\''3D View'\'')",
+  "message": "<what this new plot shows>"
+}
+
+You can combine both modes in one response (e.g. update main plot params AND add a generated plot).
+
 Rules:
-- Column names must match exactly (case-sensitive)
-- Only include fields you are changing; always include "message"
-- point_color applies when no color_var is set (single solid color for all points)
-- color_scheme applies when color_var is a numeric column (continuous color scale)
-- If the user asks something you truly cannot do, explain briefly in "message" and change nothing else'
+- Column names are case-sensitive
+- Always include "message"
+- The "code" expression must be self-contained and return a plotly object
+- If something is truly impossible, explain in "message" and omit other fields'
 
 build_state_summary <- function(vp, df = NULL) {
   col_info <- if (!is.null(df)) {
@@ -83,7 +101,7 @@ call_claude_api <- function(messages, vp, df = NULL) {
 
   payload <- jsonlite::toJSON(list(
     model      = CLAUDE_MODEL,
-    max_tokens = 512,
+    max_tokens = 1024,
     system     = system_full,
     messages   = messages
   ), auto_unbox = TRUE)
