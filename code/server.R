@@ -24,8 +24,15 @@ server <- function(input, output, session) {
     color_var    = NULL,
     plot_type    = "scatter",
     color_scheme = "viridis",
+    point_color  = NULL,
     point_size   = 6,
     point_alpha  = 0.8,
+    title        = NULL,
+    x_label      = NULL,
+    y_label      = NULL,
+    log_x        = FALSE,
+    log_y        = FALSE,
+    bar_mode     = "group",
     dist_var     = NULL,
     dist_type    = "histogram"
   )
@@ -136,8 +143,11 @@ server <- function(input, output, session) {
 
     result <- call_claude_api(history, reactiveValuesToList(vp), loaded_df())
 
-    for (f in c("x_var","y_var","color_var","plot_type","color_scheme",
-                "point_size","point_alpha","dist_var","dist_type")) {
+    all_vp_fields <- c("x_var","y_var","color_var","plot_type","color_scheme",
+                       "point_color","point_size","point_alpha",
+                       "title","x_label","y_label","log_x","log_y","bar_mode",
+                       "dist_var","dist_type")
+    for (f in all_vp_fields) {
       val <- result[[f]]
       if (!is.null(val)) vp[[f]] <- if (is.character(val) && nchar(val) == 0) NULL else val
     }

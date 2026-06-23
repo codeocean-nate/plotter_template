@@ -9,25 +9,40 @@ empty_plot <- function(msg = "Select variables in the sidebar to render a plot."
 }
 
 build_main_plot <- function(df, vp) {
-  x     <- vp$x_var
-  y     <- vp$y_var
-  color <- vp$color_var
-  type  <- vp$plot_type   %||% "scatter"
-  size  <- vp$point_size  %||% 6
-  alpha <- vp$point_alpha %||% 0.8
-  cs    <- switch(vp$color_scheme %||% "viridis",
-                  viridis = "Viridis", plasma = "Plasma", magma = "Magma",
-                  Blues = "Blues", RdBu = "RdBu", "Viridis")
+  x           <- vp$x_var
+  y           <- vp$y_var
+  color       <- vp$color_var
+  type        <- vp$plot_type    %||% "scatter"
+  size        <- vp$point_size   %||% 6
+  alpha       <- vp$point_alpha  %||% 0.8
+  pt_color    <- vp$point_color  # single solid color; NULL = default plotly blue
+  bar_mode    <- vp$bar_mode     %||% "group"
+  log_x       <- isTRUE(vp$log_x)
+  log_y       <- isTRUE(vp$log_y)
+  title       <- vp$title  %||% ""
+  x_label     <- vp$x_label %||% x %||% ""
+  y_label     <- vp$y_label %||% y %||% ""
+
+  # Map color_scheme name → plotly colorscale string (case-insensitive passthrough for known ones)
+  cs_map <- c(viridis="Viridis", plasma="Plasma", magma="Magma", inferno="Inferno",
+              cividis="Cividis", blues="Blues", reds="Reds", greens="Greens",
+              rdbu="RdBu", spectral="Spectral", ylorrd="YlOrRd", ylgnbu="YlGnBu",
+              rdylgn="RdYlGn", picnic="Picnic", portland="Portland", jet="Jet")
+  cs_key <- tolower(vp$color_scheme %||% "viridis")
+  cs     <- cs_map[[cs_key]] %||% "Viridis"
 
   if (is.null(df) || nrow(df) == 0) return(empty_plot())
 
-  # Histogram only needs x
+  # Histogram needs only x
   if (type == "histogram") {
     if (is.null(x) || !x %in% names(df)) return(empty_plot("Select an X variable."))
-    return(
-      plot_ly(df, x = ~get(x), type = "histogram") %>%
-        layout(xaxis = list(title = x), yaxis = list(title = "Count"))
-    )
+    p <- plot_ly(df, x = ~get(x), type = "histogram",
+                 marker = if (!is.null(pt_color)) list(color = pt_color) else list())
+    return(p %>% layout(
+      title  = list(text = title),
+      xaxis  = list(title = x_label, type = if (log_x) "log" else "-"),
+      yaxis  = list(title = "Count",  type = if (log_y) "log" else "-")
+    ))
   }
 
   if (is.null(x) || !x %in% names(df)) return(empty_plot("Select an X variable."))
@@ -52,17 +67,21 @@ build_main_plot <- function(df, vp) {
                    marker = list(size = size, opacity = alpha),
                    text = hover, hoverinfo = "text")
     } else {
+      marker_spec <- list(size = size, opacity = alpha)
+      if (!is.null(pt_color)) marker_spec$color <- pt_color
       p <- plot_ly(df, x = ~get(x), y = ~get(y),
                    type = "scatter", mode = "markers",
-                   marker = list(size = size, opacity = alpha),
+                   marker = marker_spec,
                    text = hover, hoverinfo = "text")
     }
 
   } else if (type == "line") {
+    line_spec   <- list(width = 2)
+    marker_spec <- list(size = max(3, size - 2), opacity = alpha)
+    if (!is.null(pt_color)) { line_spec$color <- pt_color; marker_spec$color <- pt_color }
     p <- plot_ly(df, x = ~get(x), y = ~get(y),
                  type = "scatter", mode = "lines+markers",
-                 line = list(width = 2),
-                 marker = list(size = max(3, size - 2), opacity = alpha),
+                 line = line_spec, marker = marker_spec,
                  text = hover, hoverinfo = "text")
 
   } else if (type == "bar") {
@@ -70,13 +89,20 @@ build_main_plot <- function(df, vp) {
       p <- plot_ly(df, x = ~get(x), y = ~get(y),
                    color = ~as.character(get(color)), type = "bar")
     } else {
-      p <- plot_ly(df, x = ~get(x), y = ~get(y), type = "bar")
+      marker_spec <- list()
+      if (!is.null(pt_color)) marker_spec$color <- pt_color
+      p <- plot_ly(df, x = ~get(x), y = ~get(y), type = "bar", marker = marker_spec)
     }
   } else {
     return(empty_plot())
   }
 
-  p %>% layout(xaxis = list(title = x), yaxis = list(title = y))
+  p %>% layout(
+    title    = list(text = title),
+    xaxis    = list(title = x_label, type = if (log_x) "log" else "-"),
+    yaxis    = list(title = y_label, type = if (log_y) "log" else "-"),
+    barmode  = bar_mode
+  )
 }
 
 build_dist_plot <- function(df, vp) {

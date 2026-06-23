@@ -1,0 +1,9 @@
+{
+	"version": 1,
+	"attached_datasets": [
+		{
+			"id": "2869afed-0c22-4e02-aeac-8a95ee8cee34",
+			"mount": "seurat_results"
+		}
+	]
+}
