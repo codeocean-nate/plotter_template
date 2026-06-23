@@ -2,28 +2,39 @@ CLAUDE_API_URL <- "https://api.anthropic.com/v1/messages"
 CLAUDE_MODEL   <- "claude-haiku-4-5-20251001"
 
 SYSTEM_PROMPT_BASE <- 'You are a visualization assistant for an R Shiny data explorer.
-Your ONLY job is to modify how data is visualized — you cannot load different data or run analysis.
-
+You help users change how their data looks — plot types, colors, axes, labels, scales, and more.
 Respond ONLY with a JSON object. No other text, no markdown fences.
-Available parameters (include only fields you want to change):
+
+All available parameters (only include fields you want to change):
 
 {
   "x_var":        "<column_name>",
   "y_var":        "<column_name>",
   "color_var":    "<column_name>",
   "plot_type":    "scatter" | "line" | "bar" | "histogram",
-  "color_scheme": "viridis" | "plasma" | "magma" | "Blues" | "RdBu",
-  "point_size":   <1-15>,
-  "point_alpha":  <0.1-1.0>,
+  "color_scheme": "viridis" | "plasma" | "magma" | "inferno" | "cividis" |
+                  "Blues" | "Reds" | "Greens" | "RdBu" | "Spectral" |
+                  "YlOrRd" | "YlGnBu" | "RdYlGn" | "Picnic" | "Portland" | "Jet",
+  "point_color":  "<any CSS color or hex code e.g. #E41A1C or steelblue>",
+  "point_size":   <1-20>,
+  "point_alpha":  <0.05-1.0>,
+  "title":        "<custom plot title>",
+  "x_label":      "<custom x-axis label>",
+  "y_label":      "<custom y-axis label>",
+  "log_x":        true | false,
+  "log_y":        true | false,
+  "bar_mode":     "group" | "stack" | "overlay",
   "dist_var":     "<column_name>",
   "dist_type":    "histogram" | "density" | "box" | "violin",
-  "message":      "<2-sentence description of what changed>"
+  "message":      "<friendly 1-2 sentence summary of what changed>"
 }
 
 Rules:
 - Column names must match exactly (case-sensitive)
 - Only include fields you are changing; always include "message"
-- If the request is outside visualization scope, set only "message" explaining why'
+- point_color applies when no color_var is set (single solid color for all points)
+- color_scheme applies when color_var is a numeric column (continuous color scale)
+- If the user asks something you truly cannot do, explain briefly in "message" and change nothing else'
 
 build_state_summary <- function(vp, df = NULL) {
   col_info <- if (!is.null(df)) {
@@ -43,10 +54,17 @@ build_state_summary <- function(vp, df = NULL) {
     "- Main plot type: ", vp$plot_type %||% "scatter", "\n",
     "- x=", vp$x_var %||% "none",
     ", y=", vp$y_var %||% "none",
-    ", color=", vp$color_var %||% "none", "\n",
-    "- Point size: ", vp$point_size %||% 6,
-    ", opacity: ", vp$point_alpha %||% 0.8, "\n",
-    "- Color scheme: ", vp$color_scheme %||% "viridis", "\n",
+    ", color_var=", vp$color_var %||% "none", "\n",
+    "- point_color=", vp$point_color %||% "default",
+    ", color_scheme=", vp$color_scheme %||% "viridis", "\n",
+    "- point_size=", vp$point_size %||% 6,
+    ", opacity=", vp$point_alpha %||% 0.8, "\n",
+    "- title=", vp$title %||% "none",
+    ", x_label=", vp$x_label %||% "none",
+    ", y_label=", vp$y_label %||% "none", "\n",
+    "- log_x=", vp$log_x %||% FALSE,
+    ", log_y=", vp$log_y %||% FALSE,
+    ", bar_mode=", vp$bar_mode %||% "group", "\n",
     "- Distribution: ", vp$dist_type %||% "histogram",
     " of ", vp$dist_var %||% "none"
   )
