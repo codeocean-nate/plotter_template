@@ -1,11 +1,13 @@
 name: plotter_template
-description: Interactive R Shiny explorer for Seurat scRNA-seq output. Visualizes PBMC 3k clustering results with UMAP/PCA, gene expression, QC metrics, and cluster markers. Includes a Claude-powered chat interface for live visualization changes.
+description: >
+  Generic R Shiny data explorer template. Attach any data asset containing CSV,
+  TSV, or RDS (data.frame) files and explore them interactively via scatter,
+  line, bar, histogram, and distribution plots. Includes a Claude-powered chat
+  panel for live visualization changes — set ANTHROPIC_API_KEY as a secret to
+  enable it.
 tags:
-  - scRNA-seq
+  - template
   - R Shiny
-  - PBMC3k
-  - Seurat
-  - UMAP
   - interactive visualization
   - Claude AI
-  - bioinformatics
+  - data explorer
