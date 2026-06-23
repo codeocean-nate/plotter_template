@@ -152,6 +152,13 @@ ui <- dashboardPage(
             div(style = "padding-top: 14px;",
               verbatimTextOutput("data_summary")
             )
+          ),
+
+          tabPanel("Generated Plot",
+            icon = icon("wand-magic-sparkles"),
+            div(style = "padding-top: 10px;",
+              plotlyOutput("generated_plot", height = "600px")
+            )
           )
         )
       ),

@@ -1,3 +1,19 @@
+eval_plot_code <- function(code, df) {
+  tryCatch({
+    local({
+      df <- df
+      eval(parse(text = code))
+    })
+  }, error = function(e) {
+    plot_ly() %>%
+      layout(
+        title = list(text = paste0("Plot error: ", e$message), font = list(color = "#c0392b", size = 13)),
+        xaxis = list(visible = FALSE), yaxis = list(visible = FALSE),
+        paper_bgcolor = "rgba(0,0,0,0)"
+      )
+  })
+}
+
 empty_plot <- function(msg = "Select variables in the sidebar to render a plot.") {
   plot_ly() %>%
     layout(
