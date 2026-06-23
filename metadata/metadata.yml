@@ -1,13 +1,2 @@
+metadata_version: 1
 name: plotter_template
-description: >
-  Generic R Shiny data explorer template. Attach any data asset containing CSV,
-  TSV, or RDS (data.frame) files and explore them interactively via scatter,
-  line, bar, histogram, and distribution plots. Includes a Claude-powered chat
-  panel for live visualization changes — set ANTHROPIC_API_KEY as a secret to
-  enable it.
-tags:
-  - template
-  - R Shiny
-  - interactive visualization
-  - Claude AI
-  - data explorer
