@@ -1,0 +1,29 @@
+<!-- FACTORY: fill placeholders; keep the step order — it is the reliable path. -->
+
+# 01 — Setup
+
+## 1. Duplicate and rename
+
+1. Duplicate this template capsule (never edit the original).
+2. Rename the copy immediately to match the user's request, e.g.
+   `"<User's analysis> — {{APP_CATEGORY_SHORT}}"`.
+3. Get `owner_id` from `metadata(action="get")` — never ask the user.
+
+## 2. Attach the user's data
+
+1. Attach the data asset id the user provided. `mount` = **folder name only**
+   (e.g. `my_data`), never a path like `/data/my_data`.
+2. Never change a mount name the user specified — on conflict, stop and ask.
+3. Bundled examples in `/code/example_data/` stay in place; attached assets
+   take priority in the app's file picker.
+
+## 3. Inspect the data before writing any code
+
+1. List files under the mount and identify the target file(s).
+2. Read the header / first rows. Confirm the actual column names and types
+   against the expected schemas in `aqua_helpers/02_customize.md`.
+3. If the user named columns that don't exist, stop and ask — never guess a
+   mapping silently.
+
+**Gate before moving on:** you know the exact file path(s), the real column
+names, and which schema in `02_customize.md` they match (or how they differ).

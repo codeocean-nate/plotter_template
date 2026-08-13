@@ -1,0 +1,67 @@
+<!-- FACTORY: fill placeholders. Keep this short — its only jobs are the magic
+     phrase, two working example prompts, and the prompt template. The two
+     example prompts MUST work against the bundled example data with no asset
+     attached — test them mentally against /code/example_data before shipping. -->
+
+# {{TEMPLATE_NAME}}
+
+A template for creating {{ONE_SENTENCE_APP_CATEGORY}} with Aqua.
+
+## Quick start
+
+**Always include this line in your prompt** — without it Aqua won't follow
+the template workflow:
+
+```
+Read the /code/AQUA.md file in the {{TEMPLATE_NAME}} for template instructions.
+```
+
+Then describe: your **data asset id**, the **file** to use, and the **views
+you want** (plot types, columns, filters, tables).
+
+## Example prompts (work with the bundled example data — no asset needed)
+
+```
+Read the /code/AQUA.md file in the {{TEMPLATE_NAME}} for template instructions.
+
+{{EXAMPLE_PROMPT_1 — a complete, specific request using the bundled example
+data's real column names}}
+```
+
+```
+Read the /code/AQUA.md file in the {{TEMPLATE_NAME}} for template instructions.
+
+{{EXAMPLE_PROMPT_2 — a second request exercising a different core view}}
+```
+
+## Prompt template for your own data
+
+```
+Read the /code/AQUA.md file in the {{TEMPLATE_NAME}} for template instructions.
+
+Please create an app to [YOUR GOAL].
+
+Data asset id: [ID]
+File: [FILENAME or leave blank to auto-detect]
+
+Requirements:
+- [VIEW 1: axes, colors, filters]
+- [VIEW 2: ...]
+- [TABLES / INTERACTIVITY / THRESHOLDS]
+```
+
+Tips: name exact columns if you know them; ask for sliders/dropdowns; say
+what "significant" means for your data.
+
+## What's inside
+
+- Entry point: `/code/{{ENTRY_POINT}}` (launched by Cloud Workstation)
+- Expected data: {{SUPPORTED_FORMATS_AND_SCHEMAS_ONE_LINE}} — details in
+  `aqua_helpers/02_customize.md`
+- Bundled synthetic samples in `/code/example_data/` so everything works
+  with no data attached
+- `/code/run`: headless validation that must print `BUILD SUCCESS`
+
+## Support
+
+{{CONTACT_LINE}}

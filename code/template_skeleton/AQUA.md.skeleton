@@ -1,0 +1,61 @@
+<!-- FACTORY: Fill every {{PLACEHOLDER}}, delete every FACTORY comment, keep
+     the "Non-negotiable rules" block verbatim (only fill its placeholders).
+     Keep this hub under ~100 lines — details belong in aqua_helpers/. -->
+
+# AQUA.md — {{TEMPLATE_NAME}} (Generator Hub)
+
+Instructions for Aqua to generate custom apps from this template. **Read this
+file first, then load only the helper file you need from
+`/code/aqua_helpers/`** — pull in a spoke only when doing that step.
+
+## Overview
+
+This capsule is a **template** for {{ONE_SENTENCE_APP_CATEGORY}}. To build an
+app: duplicate this capsule, attach the user's data, customize the code, and
+iterate with the build-test loop until the reproducible run prints
+`BUILD SUCCESS`. **Never modify the original template.**
+
+## Non-negotiable rules (always apply — never skip)
+
+- **`/code/{{ENTRY_POINT}}` location is fixed** — Cloud Workstation launches
+  it there. Don't move or rename it; explain this if asked to restructure.
+- **Data mounts:** attached assets are read-only under `/data/<mount_name>`.
+  The `mount` value you pass is the **folder name only** (e.g. `my_data`),
+  never a full path. Never write to `/data`. Never change a user-specified
+  mount — on conflict, stop and ask.
+- **Bundled example data:** `/code/example_data/` holds tiny synthetic
+  samples so the app and `run` work with no data attached; attached `/data`
+  assets take priority in the picker.
+- **Outputs → `/results`** — interactive plots as self-contained `.html`,
+  tables as `.csv`. Never write final outputs to `/scratch` or `/code`.
+- **Packages only via `capsule_environment(action="update")`** — never edit
+  the Dockerfile or install packages at runtime.
+- **`/code/run` stays a headless validation script** that prints
+  `BUILD SUCCESS` on success and exits non-zero on failure. Extend it when
+  you add outputs; never turn it into a server launcher.
+- **Duplicate, never edit the original.** Rename the copy early.
+
+## IDs you need
+
+- **`owner_id`**: from `metadata(action="get", capsule_id="<id>")` or session
+  context. Never ask the user.
+- **`computation_id`**: returned by `run_capsule(...)`.
+
+## Task router — read the spoke for the step you're on
+
+| When you are... | Read |
+|-----------------|------|
+| Duplicating, attaching data, renaming, inspecting user data | `aqua_helpers/01_setup.md` |
+| Editing UI / logic / plots; checking expected data schemas | `aqua_helpers/02_customize.md` |
+| Adding packages, running headlessly, reading logs, fixing errors | `aqua_helpers/03_build_test.md` |
+| Updating README/metadata, capturing results, final QA | `aqua_helpers/04_finalize.md` |
+
+## Generation sequence
+
+1. **Setup** → duplicate, rename, attach the user's asset, inspect their data.
+2. **Customize** → edit {{KEY_CODE_FILES}} to match the request.
+3. **Build-test** → `run_capsule` → read log → fix → repeat to `BUILD SUCCESS`.
+4. **Finalize** → update README + metadata, verify checklist, hand back link.
+
+A build is done only when the reproducible run prints `BUILD SUCCESS` with
+outputs in `/results` — no shortcuts.

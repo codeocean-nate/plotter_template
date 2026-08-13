@@ -1,7 +1,6 @@
 suppressPackageStartupMessages({
   library(shiny)
   library(shinydashboard)
-  library(shinyjs)
 })
 
 source("ui.R")

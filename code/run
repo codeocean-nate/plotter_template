@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
+# Reproducible-run entry point: headless validation, NOT the app server.
+# Cloud Workstation launches the Shiny app from /code/app.R directly.
+# This script must exit non-zero on any failure and print BUILD SUCCESS at the end.
 set -euo pipefail
 
 cd /code
-Rscript -e "shiny::runApp('/code', host = '0.0.0.0', port = 8080, launch.browser = FALSE)"
+Rscript validate.R

@@ -1,12 +1,15 @@
 `%||%` <- function(a, b) if (is.null(a) || (length(a) == 1 && is.na(a))) b else a
 
-DATA_DIR <- "/data"
+DATA_DIR    <- "/data"
+EXAMPLE_DIR <- "/code/example_data"
 
+# Attached /data assets first, bundled examples as fallback so the app
+# always has something to show with zero data attached.
 find_data_files <- function() {
-  files <- list.files(DATA_DIR,
-                      pattern = "\\.(csv|tsv|txt|rds)$",
-                      recursive = TRUE,
-                      full.names = TRUE)
+  pattern <- "\\.(csv|tsv|txt|rds)$"
+  data_files    <- list.files(DATA_DIR,    pattern = pattern, recursive = TRUE, full.names = TRUE)
+  example_files <- list.files(EXAMPLE_DIR, pattern = pattern, recursive = TRUE, full.names = TRUE)
+  files <- c(data_files, example_files)
   setNames(files, basename(files))
 }
 

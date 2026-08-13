@@ -1,0 +1,40 @@
+<!-- FACTORY: fill the environment + error-table placeholders; keep the loop
+     structure and success criteria verbatim. -->
+
+# 03 — Environment & Build-Test
+
+## Adding packages
+
+Only via `capsule_environment(action="update")`. Never edit the Dockerfile,
+never install at runtime. Base image: {{BASE_IMAGE_NOTE}}. Already installed:
+{{PREINSTALLED_PACKAGES}}.
+
+## The build-test loop
+
+Repeat until success — never hand back an app that hasn't passed:
+
+1. Edit code / update environment.
+2. `run_capsule(capsule_id=...)` → note `computation_id`.
+3. Read the log: `list_computation_results` +
+   `download_and_read_a_file_from_computation(file_path="output")`.
+4. Diagnose from the log, fix, go to 1.
+
+**Success =** the log prints `BUILD SUCCESS` **and** the expected artifacts
+exist in `/results`. Anything else is a failure, even if the run "completed".
+
+## Common failures
+
+| Symptom in log | Cause | Fix |
+|----------------|-------|-----|
+| `there is no package called '<pkg>'` | package not in environment | add via `capsule_environment(action="update")`, wait for rebuild |
+| `could not find function` | package version mismatch or missing library() | check the loaded packages block in the validation script |
+| `No data files found` | wrong mount name or empty asset | re-check mount folder name; list `/data` contents |
+| column-not-found errors | schema mismatch with user data | re-inspect the real header (`01_setup.md`), fix the config, don't guess |
+| run hangs / times out | something launched a server | `run` must stay headless validation only |
+| {{TEMPLATE_SPECIFIC_FAILURES}} | | |
+
+## When stuck
+
+After 3 failed iterations on the same error, stop and re-read the actual
+data and the actual log line — the most common cause is fixing an imagined
+error instead of the printed one.

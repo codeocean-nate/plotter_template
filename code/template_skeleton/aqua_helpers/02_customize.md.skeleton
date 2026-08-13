@@ -1,0 +1,39 @@
+<!-- FACTORY: this is the most template-specific spoke. Fill the file map,
+     schemas, and recipes from the generalized app you built. Keep the
+     "rules" section. -->
+
+# 02 — Customize
+
+## File map
+
+| File | Role | Touch when... |
+|------|------|---------------|
+| `/code/{{ENTRY_POINT}}` | Entry point — **do not move/rename** | almost never |
+| {{FILE_MAP_ROWS — one row per code file: UI layout, server/logic, data loading helper, plot/analysis helpers}} | | |
+
+## Central state
+
+{{DESCRIBE_CENTRAL_CONFIG — where user-varying values (columns, thresholds,
+labels, plot options) live, and the rule that plot/logic functions read from
+it rather than hard-coding columns.}}
+
+## Expected data schemas
+
+{{SCHEMA_TABLES — for each supported use case: file format, required columns
+with types, optional columns. Mirror the bundled example files.}}
+
+## Plot / output recipes
+
+{{RECIPES — for each core output: which function builds it, its required
+inputs, and 1-2 common customizations (color scheme, thresholds, log axes).}}
+
+## Rules
+
+- Extend by **adding** helper functions and UI panels; avoid rewriting
+  working core functions.
+- Every output must degrade gracefully: missing column or empty selection →
+  friendly placeholder, never a crash.
+- New outputs must also be added to the validation script so `run` covers
+  them (`03_build_test.md`).
+- Column names are case-sensitive; validate against the loaded data, not the
+  docs.

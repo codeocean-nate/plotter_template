@@ -1,0 +1,33 @@
+<!-- FACTORY: keep the checklist; fill placeholders. -->
+
+# 04 — Finalize
+
+Do this only after `BUILD SUCCESS`.
+
+## 1. Docs and metadata
+
+- Rewrite the capsule `README.md` so it describes **this generated app** (not
+  the template): what it shows, the attached data, how to open it as a Cloud
+  Workstation.
+- Update capsule metadata name/description to match.
+- If you changed app behavior in ways future edits should know about, update
+  `AQUA.md`'s file map / schemas (`02_customize.md`).
+
+## 2. Results
+
+- Confirm `/results` from the passing run contains the expected `.html`
+  plots and `.csv` tables — these are the reproducible-run evidence.
+
+## 3. Final QA checklist
+
+- [ ] Reproducible run prints `BUILD SUCCESS`; artifacts in `/results`
+- [ ] App renders the user's requested views on **their** data
+- [ ] App still works with the data asset detached (bundled examples)
+- [ ] No writes to `/data` or `/code` at runtime; no runtime installs
+- [ ] README and metadata describe the generated app accurately
+- [ ] Capsule renamed (not "{{TEMPLATE_NAME}}")
+
+## 4. Hand back
+
+Give the user the capsule link and one sentence on how to open it as a Cloud
+Workstation. Mention anything you changed that they didn't explicitly ask for.

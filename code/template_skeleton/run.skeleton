@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# FACTORY: adapt the validation call to the new template's language/framework,
+# then delete these comments. The contract is fixed:
+#   - headless: never launch a server here
+#   - load every package the app uses
+#   - load bundled example data (or attached /data if present)
+#   - build EVERY core output the app can render
+#   - write artifacts to /results (.html plots, .csv tables)
+#   - print BUILD SUCCESS only if everything passed; exit non-zero otherwise
+# See the factory capsule's /code/validate.R for a complete worked example.
+set -euo pipefail
+
+cd /code
+{{VALIDATION_COMMAND}}   # e.g. `Rscript validate.R` or `python validate.py`

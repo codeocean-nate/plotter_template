@@ -1,23 +1,19 @@
 suppressPackageStartupMessages({
   library(shiny)
-  library(shinyjs)
   library(dplyr)
   library(DT)
   library(plotly)
-  library(jsonlite)
-  library(httr)
 })
 
 source("/code/helpers/data_utils.R")
 source("/code/helpers/plot_utils.R")
-source("/code/helpers/claude_chat.R")
 
 server <- function(input, output, session) {
 
   # Loaded data frame
   loaded_df <- reactiveVal(NULL)
 
-  # Central visualization state — updated by sidebar controls or Claude chat
+  # Central visualization state — updated by sidebar controls
   vp <- reactiveValues(
     x_var        = NULL,
     y_var        = NULL,
@@ -36,12 +32,6 @@ server <- function(input, output, session) {
     dist_var     = NULL,
     dist_type    = "histogram"
   )
-
-  # Chat history: list of {role, content}
-  chat_history <- reactiveVal(list())
-
-  # Last Claude-generated plot code
-  generated_plot_code <- reactiveVal(NULL)
 
   # --- Populate file picker on startup ---
 
@@ -119,14 +109,6 @@ server <- function(input, output, session) {
               filter   = "top")
   })
 
-  output$generated_plot <- renderPlotly({
-    code <- generated_plot_code()
-    if (is.null(code)) {
-      return(empty_plot("Ask the assistant to generate a plot — e.g. \"make a heatmap\" or \"show a 3D scatter\"."))
-    }
-    eval_plot_code(code, loaded_df())
-  })
-
   output$data_summary <- renderPrint({
     df <- loaded_df()
     if (is.null(df)) cat("No data loaded.\n") else summary(df)
@@ -138,64 +120,4 @@ server <- function(input, output, session) {
     else paste0(nrow(df), " rows × ", ncol(df), " cols — ", basename(input$file_picker %||% ""))
   })
 
-  # --- Chat ---
-
-  observeEvent(input$chat_submit, {
-    msg <- trimws(input$chat_input %||% "")
-    if (nchar(msg) == 0) return()
-
-    history <- chat_history()
-    history <- c(history, list(list(role = "user", content = msg)))
-    chat_history(history)
-
-    shinyjs::runjs('document.getElementById("chat_input").value = "";')
-    shinyjs::disable("chat_submit")
-    shinyjs::html("chat_submit", '<span class="fa fa-spinner fa-spin"></span> Thinking…')
-
-    result <- call_claude_api(history, reactiveValuesToList(vp), loaded_df())
-
-    all_vp_fields <- c("x_var","y_var","color_var","plot_type","color_scheme",
-                       "point_color","point_size","point_alpha",
-                       "title","x_label","y_label","log_x","log_y","bar_mode",
-                       "dist_var","dist_type")
-    for (f in all_vp_fields) {
-      val <- result[[f]]
-      if (!is.null(val)) vp[[f]] <- if (is.character(val) && nchar(val) == 0) NULL else val
-    }
-
-    # If Claude generated plot code, store it and switch to that tab
-    if (!is.null(result$code) && nchar(trimws(result$code)) > 0) {
-      generated_plot_code(result$code)
-      updateTabsetPanel(session, "main_tabs", selected = "Generated Plot")
-    }
-
-    reply   <- result$message %||% "Done."
-    history <- c(history, list(list(role = "assistant", content = reply)))
-    chat_history(history)
-
-    shinyjs::enable("chat_submit")
-    shinyjs::html("chat_submit", '<span class="fa fa-paper-plane"></span> Send')
-    shinyjs::runjs('(function(){ var el = document.getElementById("chat_messages"); if(el) el.scrollTop = el.scrollHeight; })();')
-  })
-
-  output$chat_messages_ui <- renderUI({
-    history <- chat_history()
-    if (length(history) == 0) {
-      return(div(
-        class = "chat-hint",
-        p("Ask me to change the visualization!"),
-        tags$em('"Scatter of X vs Y colored by Z"'),
-        tags$em('"Switch to a bar chart"'),
-        tags$em('"Show the distribution of column A"'),
-        tags$em('"Use plasma color scheme"'),
-        tags$em('"Make the points smaller and more transparent"')
-      ))
-    }
-    do.call(tagList, lapply(history, function(m) {
-      div(
-        class = paste("chat-msg", if (m$role == "user") "user-msg" else "assistant-msg"),
-        div(class = "chat-bubble", m$content)
-      )
-    }))
-  })
 }
