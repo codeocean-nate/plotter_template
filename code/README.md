@@ -10,23 +10,31 @@ Three layers:
    generator docs, like the R Shiny Plotter Template
 3. **App** (built later from a template) — a user's data + their requested views
 
+## What counts as a reference capsule
+
+Any capsule you can open — your own analysis, a colleague's app, a published
+capsule. Aqua duplicates it; the original is never modified. Good references:
+
+- **run cleanly** — the duplicate inherits the reference's environment, so a
+  broken environment makes a broken template
+- use **one framework** (one Shiny app or one set of R scripts, not a grab-bag)
+- read data from **attached data assets**, not files committed under `/code`
+
+It does not need to be an app already — Aqua can wrap a plain analysis script.
+
 ## Quick start
 
-**Always include this line in your prompt:**
-
-```
-Read the /code/AQUA.md file in the Template Factory for instructions.
-```
-
-Then provide the two required inputs:
+Prompt Aqua like this — **the first line is mandatory** (without it Aqua won't
+follow the factory workflow), and the reference capsule + category are the two
+required inputs:
 
 ```
 Read the /code/AQUA.md file in the Template Factory for instructions.
 
 Please create a new app template.
 
-Reference capsule: [CAPSULE_ID of an existing app or analysis]
-Template category: [one sentence — what kind of apps should this template generate?]
+Reference capsule: [CAPSULE_ID — copy it from the reference capsule's URL]
+Template category: [what kind of apps should this template generate? one short phrase]
 
 Notes (optional):
 - [data formats or schemas the template must support]
@@ -34,10 +42,24 @@ Notes (optional):
 - [packages or framework constraints]
 ```
 
-Aqua will duplicate the reference capsule, generalize its code into a
-data-agnostic app, synthesize bundled example data, write the generator docs
-(AQUA.md + helpers + README) from the skeletons in `/code/template_skeleton/`,
-and iterate on reproducible runs until validation prints `BUILD SUCCESS`.
+Filled example:
+
+```
+Read the /code/AQUA.md file in the Template Factory for instructions.
+
+Please create a new app template.
+
+Reference capsule: 4b8f0d2e-3c1a-4e9b-9d7f-2a6c5e8b1f03
+Template category: interactive QC dashboards for flow cytometry CSV exports
+
+Notes:
+- one CSV per sample: FSC_A, SSC_A, plus marker channel columns
+- core views: scatter with axis pickers, per-channel histograms, sample summary table
+- stay in R Shiny
+```
+
+To revise an existing template instead of creating a new one, keep the magic
+line and write: `In template capsule [ID], please change ...`
 
 ## What you get back
 

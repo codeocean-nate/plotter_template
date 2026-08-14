@@ -4,16 +4,15 @@
 
 # AQUA.md — {{TEMPLATE_NAME}} (Generator Hub)
 
-Instructions for Aqua to generate custom apps from this template. **Read this
-file first, then load only the helper file you need from
-`/code/aqua_helpers/`** — pull in a spoke only when doing that step.
+This capsule is a **template** for {{APP_CATEGORY — plural noun phrase, no
+leading article}}; these are Aqua's instructions for generating a custom app
+from it. **Read this hub first, then load only the helper spoke you need
+from `/code/aqua_helpers/`, when you reach that step.**
 
-## Overview
-
-This capsule is a **template** for {{ONE_SENTENCE_APP_CATEGORY}}. To build an
-app: duplicate this capsule, attach the user's data, customize the code, and
-iterate with the build-test loop until the reproducible run prints
-`BUILD SUCCESS`. **Never modify the original template.**
+**Modification requests:** if the user names an already-generated app capsule
+("In capsule `<id>`, change ..."), skip duplication and data attachment —
+target that capsule id, record the requested change as a spec
+(`01_setup.md` §4), then Customize → Build-test → Finalize as usual.
 
 ## Non-negotiable rules (always apply — never skip)
 
@@ -25,9 +24,10 @@ iterate with the build-test loop until the reproducible run prints
   mount — on conflict, stop and ask.
 - **Bundled example data:** `/code/example_data/` holds tiny synthetic
   samples so the app and `run` work with no data attached; attached `/data`
-  assets take priority in the picker.
-- **Outputs → `/results`** — interactive plots as self-contained `.html`,
-  tables as `.csv`. Never write final outputs to `/scratch` or `/code`.
+  assets take priority over the bundled examples.
+- **Outputs → `/results`** — {{OUTPUT_FORMATS — e.g. interactive plots as
+  self-contained `.html`, tables as `.csv`}}. Never write final outputs to
+  `/scratch` or `/code`.
 - **Packages only via `capsule_environment(action="update")`** — never edit
   the Dockerfile or install packages at runtime.
 - **`/code/run` stays a headless validation script** that prints
@@ -56,7 +56,9 @@ iterate with the build-test loop until the reproducible run prints
 ## Generation sequence
 
 1. **Setup** → duplicate, rename, attach the user's asset, inspect their
-   data, record the request as a short spec.
+   data, record the request as a short spec. **If the prompt names no data
+   asset** (the README's example prompts run this way), skip attachment and
+   build against `/code/example_data/` — do not ask for an asset.
 2. **Customize** → edit the files in `02_customize.md`'s file map to match
    the spec.
 3. **Build-test** → `run_capsule` → read log → fix → repeat to `BUILD SUCCESS`.

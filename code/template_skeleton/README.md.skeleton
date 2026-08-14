@@ -1,23 +1,29 @@
-<!-- FACTORY: fill placeholders. Keep this short — its only jobs are the magic
-     phrase, two working example prompts, and the prompt template. The two
-     example prompts MUST work against the bundled example data with no asset
+<!-- FACTORY: fill placeholders. {{TEMPLATE_NAME}} must be the new capsule's
+     EXACT name (the `<Category> Template` name set in step 2), character for
+     character — the magic phrase is how a fresh Aqua session finds this
+     capsule, and a near-miss name breaks every prompt below. Keep this short —
+     its only jobs are the magic phrase, two working example prompts, the
+     prompt template, and the change-an-existing-app prompt. The two example
+     prompts MUST work against the bundled example data with no asset
      attached — test them mentally against /code/example_data before shipping. -->
 
 # {{TEMPLATE_NAME}}
 
-A template for creating {{ONE_SENTENCE_APP_CATEGORY}} with Aqua.
+A template Aqua uses to create {{APP_CATEGORY — same plural noun phrase as in
+AQUA.md}}.
 
 ## Quick start
 
-**Always include this line in your prompt** — without it Aqua won't follow
-the template workflow:
+**Every prompt must start with the `Read the /code/AQUA.md ...` line shown in
+each block below** — without it Aqua won't follow the template workflow. Then
+describe your **data asset id**, the **file** to use, and the **views you
+want** (plot types, columns, filters, tables), or copy an example prompt
+as-is.
 
-```
-Read the /code/AQUA.md file in the {{TEMPLATE_NAME}} for template instructions.
-```
-
-Then describe: your **data asset id**, the **file** to use, and the **views
-you want** (plot types, columns, filters, tables).
+Aqua duplicates this template into a **new capsule**, attaches your data,
+customizes the views, and re-runs validation until it prints `BUILD SUCCESS`
+— then hands you the new capsule's link. Several build-test iterations are
+normal; this template is never modified.
 
 ## Example prompts (work with the bundled example data — no asset needed)
 
@@ -50,8 +56,17 @@ Requirements:
 - [TABLES / INTERACTIVITY / THRESHOLDS]
 ```
 
-Tips: name exact columns if you know them; ask for sliders/dropdowns; say
-what "significant" means for your data.
+Tips: name exact columns if you know them; ask for interactive controls
+(sliders, dropdowns); state any thresholds or cutoffs that matter for your
+data.
+
+## Changing an app you already built
+
+```
+Read the /code/AQUA.md file in the {{TEMPLATE_NAME}} for template instructions.
+
+In capsule [YOUR_APP_CAPSULE_ID], please change [what you want changed].
+```
 
 ## What's inside
 
@@ -64,4 +79,6 @@ what "significant" means for your data.
 
 ## Support
 
-{{CONTACT_LINE}}
+{{CONTACT_LINE — the new capsule owner's name and email, taken from
+metadata(action="get") on the new capsule; never invent contact details and
+never copy the factory's support line}}
