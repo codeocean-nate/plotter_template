@@ -61,10 +61,9 @@ ui <- dashboardPage(
       column(
         width = 12,
         tabsetPanel(
-          id = "main_tabs",
 
           tabPanel("Main Plot",
-            icon = icon("chart-scatter"),
+            icon = icon("chart-line"),
             div(style = "padding-top: 10px;",
               plotlyOutput("main_plot", height = "600px")
             )

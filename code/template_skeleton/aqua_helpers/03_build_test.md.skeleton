@@ -22,6 +22,13 @@ Repeat until success — never hand back an app that hasn't passed:
 **Success =** the log prints `BUILD SUCCESS` **and** the expected artifacts
 exist in `/results`. Anything else is a failure, even if the run "completed".
 
+## Extending validation
+
+`/code/run` calls the validation script ({{VALIDATION_SCRIPT}}). When you add
+an output to the app, add two things there: a build of that output, and its
+artifact write to `/results`. An output the validation script doesn't build
+is an output that can break silently.
+
 ## Common failures
 
 | Symptom in log | Cause | Fix |
@@ -31,7 +38,11 @@ exist in `/results`. Anything else is a failure, even if the run "completed".
 | `No data files found` | wrong mount name or empty asset | re-check mount folder name; list `/data` contents |
 | column-not-found errors | schema mismatch with user data | re-inspect the real header (`01_setup.md`), fix the config, don't guess |
 | run hangs / times out | something launched a server | `run` must stay headless validation only |
-| {{TEMPLATE_SPECIFIC_FAILURES}} | | |
+{{TEMPLATE_SPECIFIC_FAILURES}}
+<!-- FACTORY: replace {{TEMPLATE_SPECIFIC_FAILURES}} with complete
+     `| symptom | cause | fix |` rows for failures specific to this
+     template's framework and packages (or delete if none). -->
+
 
 ## When stuck
 

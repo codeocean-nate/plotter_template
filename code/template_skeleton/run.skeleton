@@ -4,6 +4,8 @@
 #   - headless: never launch a server here
 #   - load every package the app uses
 #   - load bundled example data (or attached /data if present)
+#   - print every discovered data file and the loaded file's columns/types
+#     (the run log doubles as data inspection for future sessions)
 #   - build EVERY core output the app can render
 #   - write artifacts to /results (.html plots, .csv tables)
 #   - print BUILD SUCCESS only if everything passed; exit non-zero otherwise

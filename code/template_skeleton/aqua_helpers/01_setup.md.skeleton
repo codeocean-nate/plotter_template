@@ -4,7 +4,9 @@
 
 ## 1. Duplicate and rename
 
-1. Duplicate this template capsule (never edit the original).
+1. Duplicate this template capsule (never edit the original). **Record the
+   new capsule id from the duplication response** — every later call
+   (edits, environment updates, `run_capsule`, metadata) targets that id.
 2. Rename the copy immediately to match the user's request, e.g.
    `"<User's analysis> — {{APP_CATEGORY_SHORT}}"`.
 3. Get `owner_id` from `metadata(action="get")` — never ask the user.
@@ -22,8 +24,18 @@
 1. List files under the mount and identify the target file(s).
 2. Read the header / first rows. Confirm the actual column names and types
    against the expected schemas in `aqua_helpers/02_customize.md`.
+   If you have no tool that reads `/data` directly, use the validation run:
+   `run_capsule` on the untouched copy and read the log — the validation
+   script prints every discovered file and the loaded file's columns/types.
 3. If the user named columns that don't exist, stop and ask — never guess a
    mapping silently.
 
+## 4. Record the spec
+
+Write down, in one short list, the views/plots the user asked for and the
+exact columns, thresholds, and interactions each needs. The customization
+work (`02`) implements this list and the final QA (`04`) checks against it.
+
 **Gate before moving on:** you know the exact file path(s), the real column
-names, and which schema in `02_customize.md` they match (or how they differ).
+names, which schema in `02_customize.md` they match (or how they differ) —
+and the spec list is written.

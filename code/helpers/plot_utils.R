@@ -1,3 +1,6 @@
+# Defined here as well as in data_utils.R so this file works when sourced alone
+`%||%` <- function(a, b) if (is.null(a) || (length(a) == 1 && is.na(a))) b else a
+
 empty_plot <- function(msg = "Select variables in the sidebar to render a plot.") {
   plot_ly() %>%
     layout(
@@ -28,8 +31,10 @@ build_main_plot <- function(df, vp) {
               cividis="Cividis", blues="Blues", reds="Reds", greens="Greens",
               rdbu="RdBu", spectral="Spectral", ylorrd="YlOrRd", ylgnbu="YlGnBu",
               rdylgn="RdYlGn", picnic="Picnic", portland="Portland", jet="Jet")
+  # Single-bracket indexing: unknown names yield NA (caught by %||%) instead
+  # of the out-of-bounds error [[ ]] would throw
   cs_key <- tolower(vp$color_scheme %||% "viridis")
-  cs     <- cs_map[[cs_key]] %||% "Viridis"
+  cs     <- unname(cs_map[cs_key]) %||% "Viridis"
 
   if (is.null(df) || nrow(df) == 0) return(empty_plot())
 

@@ -73,13 +73,18 @@ example in this capsule:
   central config or state object — no hard-coded columns in plot/logic code.
 - Graceful empty states everywhere; missing columns must never crash the app.
 - Split helpers: data loading/validation vs. plotting/analysis logic.
-**Gate:** the app starts and renders headlessly on example data alone.
+- Delete any data files the reference committed under `/code` — real data
+  never ships in a template.
+**Gate:** no hard-coded reference data paths or columns remain; the app's
+core outputs build on example data alone. Steps 5+7 are how you prove this —
+don't claim it by assertion.
 
 ### 4. Synthesize example data
 ≤50-row synthetic files in `/code/example_data/` matching the reference's
 schemas (same column names and types, invented values), plus a short README
 listing columns and suggested views.
-**Gate:** the file picker shows them and every core view renders from them.
+**Gate:** every core view builds from the example files — the validation
+script (step 5) must exercise all of them.
 
 ### 5. Write the validation `run`
 Adapt `template_skeleton/run.skeleton` (and `validate` pattern) to the new
@@ -89,11 +94,12 @@ to `/results` → `BUILD SUCCESS`.
 covered.
 
 ### 6. Author the generator docs
-Copy everything under `/code/template_skeleton/` into the new capsule's
-`/code`, dropping the `.skeleton` suffix. Fill every `{{PLACEHOLDER}}`,
-delete every `<!-- FACTORY: ... -->` comment, keep the invariants block
-verbatim. Files: `AQUA.md`, `README.md`, `aqua_helpers/01_setup.md`,
-`02_customize.md`, `03_build_test.md`, `04_finalize.md`.
+Copy the doc skeletons from `/code/template_skeleton/` into the new
+capsule's `/code`, dropping the `.skeleton` suffix — `AQUA.md`, `README.md`,
+`aqua_helpers/01_setup.md`, `02_customize.md`, `03_build_test.md`,
+`04_finalize.md`. Do **not** copy `run.skeleton` (you already adapted it in
+step 5). Fill every `{{PLACEHOLDER}}` including the provenance line, delete
+every `FACTORY` comment, keep the "Non-negotiable rules" block verbatim.
 **Gate:** searching the new capsule for `{{` or `FACTORY:` returns nothing.
 
 ### 7. Build-test until clean, then accept
@@ -110,8 +116,8 @@ acceptance checklist and hand back the capsule link.
 - [ ] No `{{PLACEHOLDER}}` or `FACTORY:` text remains
 - [ ] Template README has ≥2 copy-paste prompts that work against the bundled
       example data
-- [ ] Template AQUA.md contains the invariants block verbatim and a working
-      task router
+- [ ] Template AQUA.md keeps the "Non-negotiable rules" block verbatim, has
+      a working task router, and a filled provenance line
 - [ ] Capsule name, metadata, and README all describe the same category
 
 **Definition of done:** a fresh Aqua session, given only the template

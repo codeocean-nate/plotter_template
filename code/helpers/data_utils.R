@@ -7,8 +7,8 @@ EXAMPLE_DIR <- "/code/example_data"
 # always has something to show with zero data attached.
 find_data_files <- function() {
   pattern <- "\\.(csv|tsv|txt|rds)$"
-  data_files    <- list.files(DATA_DIR,    pattern = pattern, recursive = TRUE, full.names = TRUE)
-  example_files <- list.files(EXAMPLE_DIR, pattern = pattern, recursive = TRUE, full.names = TRUE)
+  data_files    <- list.files(DATA_DIR,    pattern = pattern, recursive = TRUE, full.names = TRUE, ignore.case = TRUE)
+  example_files <- list.files(EXAMPLE_DIR, pattern = pattern, recursive = TRUE, full.names = TRUE, ignore.case = TRUE)
   files <- c(data_files, example_files)
   setNames(files, basename(files))
 }

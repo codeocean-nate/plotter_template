@@ -9,7 +9,11 @@
 | File | Role | Touch when... |
 |------|------|---------------|
 | `/code/{{ENTRY_POINT}}` | Entry point — **do not move/rename** | almost never |
-| {{FILE_MAP_ROWS — one row per code file: UI layout, server/logic, data loading helper, plot/analysis helpers}} | | |
+{{FILE_MAP_ROWS}}
+<!-- FACTORY: replace {{FILE_MAP_ROWS}} with one complete `| file | role | touch when |`
+     table row per code file: UI layout, server/logic, data-loading helper,
+     plot/analysis helpers, validation script. -->
+
 
 ## Central state
 
@@ -34,6 +38,8 @@ inputs, and 1-2 common customizations (color scheme, thresholds, log axes).}}
 - Every output must degrade gracefully: missing column or empty selection →
   friendly placeholder, never a crash.
 - New outputs must also be added to the validation script so `run` covers
-  them (`03_build_test.md`).
+  them (see "Extending validation" in `03_build_test.md`).
+- If your changes alter the expected columns, update `/code/example_data/`
+  to match — the app must keep working with no data attached.
 - Column names are case-sensitive; validate against the loaded data, not the
   docs.

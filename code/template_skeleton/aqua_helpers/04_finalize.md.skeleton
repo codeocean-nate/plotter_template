@@ -17,12 +17,17 @@ Do this only after `BUILD SUCCESS`.
 
 - Confirm `/results` from the passing run contains the expected `.html`
   plots and `.csv` tables — these are the reproducible-run evidence.
+- The **last** computation must be the passing one: if you edited anything
+  after the green run, run once more so the capsule's most recent results
+  are the good ones.
 
 ## 3. Final QA checklist
 
 - [ ] Reproducible run prints `BUILD SUCCESS`; artifacts in `/results`
-- [ ] App renders the user's requested views on **their** data
-- [ ] App still works with the data asset detached (bundled examples)
+- [ ] Every view in the setup spec (`01_setup.md` step 4) renders on the
+      user's data
+- [ ] Example data still matches the app's expected columns, so it works
+      with no asset attached
 - [ ] No writes to `/data` or `/code` at runtime; no runtime installs
 - [ ] README and metadata describe the generated app accurately
 - [ ] Capsule renamed (not "{{TEMPLATE_NAME}}")
